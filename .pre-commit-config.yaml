@@ -16,5 +16,12 @@ repos:
     rev: v0.11.0.1
     hooks:
       - id: shellcheck
-        files: ^distros/.*/distro\.env$
-        types: [file]
+
+  # No upstream equivalent: an incomplete distro.env builds wrong.
+  - repo: local
+    hooks:
+      - id: check-distros
+        name: distro.env files are complete
+        entry: ci/check-distros.sh
+        language: system
+        pass_filenames: false

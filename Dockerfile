@@ -14,3 +14,8 @@ RUN set -eux; \
     dnf clean all; \
     rm -rf /var/cache/dnf /tmp/distro
 CMD ["/bin/bash"]
+
+# Never pushed: building it runs the smoke test, so a failure fails the build.
+FROM image AS test
+COPY test/ /tmp/test/
+RUN /tmp/test/smoke.sh

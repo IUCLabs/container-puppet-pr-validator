@@ -36,3 +36,4 @@ jobs:
       id-token: write
     with:
       target: image
+      test_target: test
