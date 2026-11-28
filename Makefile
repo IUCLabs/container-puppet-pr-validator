@@ -1,16 +1,28 @@
 REGISTRY       := artifactapi.k8s.syd1.au.unkin.net/docker-internal
 DISTROS        := $(notdir $(wildcard distros/*))
 DEFAULT_BRANCH ?= main
+VERSION        ?= $(patsubst v%,%,$(or $(shell git describe --tags --exact-match 2>/dev/null),0.1.0-dev))
 
-.PHONY: build pre-commit patch minor major
+.PHONY: build test clean pre-commit patch minor major
 build: $(addprefix build-,$(DISTROS))
+test: $(addprefix test-,$(DISTROS))
+clean: $(addprefix clean-,$(DISTROS))
 
 pre-commit:
 	@uvx pre-commit run --all-files
 
 build-%:
 	@set -eu; . ./distros/$*/distro.env; \
-	docker build --build-arg "DISTRO=$*" --target image -t "$(REGISTRY)/$$IMAGE:dev-$$TAG_SUFFIX" .
+	docker build --build-arg "BASE_IMAGE_NAME=$$BASE_IMAGE_NAME" --build-arg "DISTRO=$*" \
+	  --target image -t "$(REGISTRY)/$$IMAGE:$(VERSION)-$$TAG_SUFFIX" .
+
+test-%:
+	@set -eu; . ./distros/$*/distro.env; \
+	docker build --build-arg "BASE_IMAGE_NAME=$$BASE_IMAGE_NAME" --build-arg "DISTRO=$*" --target test .
+
+clean-%:
+	@set -eu; . ./distros/$*/distro.env; \
+	docker rmi "$(REGISTRY)/$$IMAGE:$(VERSION)-$$TAG_SUFFIX" 2>/dev/null || true
 
 patch minor major:
 	@git fetch --quiet --tags origin $(DEFAULT_BRANCH)

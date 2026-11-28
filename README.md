@@ -10,6 +10,8 @@ Published as `artifactapi.k8s.syd1.au.unkin.net/docker-internal/puppet-pr-valida
 
 ## Make
 
-    make build          # build every distro locally
-    make pre-commit     # uvx pre-commit run --all-files
-    make patch|minor    # tag and push the next release
+    make build              # build every distro locally
+    make test               # build the smoke-test stage of every distro
+    make clean              # remove locally built images
+    make pre-commit         # uvx pre-commit run --all-files
+    make patch|minor|major  # tag and push the next release
